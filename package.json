@@ -1,0 +1,28 @@
+{
+  "name": "mocthu-book-review",
+  "version": "1.0.0",
+  "description": "Mộc Thư — website review sách & tủ sách cá nhân (Nhóm 17 - LTW PTIT)",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "db:init": "node scripts/init-db.js",
+    "test": "node --test tests/smoke.test.js"
+  },
+  "author": "Nhóm 17 - D24TXCN05-K",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^4.22.3",
+    "express-mysql-session": "^3.0.3",
+    "express-session": "^1.19.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.24.6"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

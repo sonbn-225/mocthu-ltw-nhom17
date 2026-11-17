@@ -1,0 +1,5 @@
+node_modules/
+.env
+public/uploads/covers/u-*
+public/uploads/avatars/*
+!public/uploads/avatars/.gitkeep
