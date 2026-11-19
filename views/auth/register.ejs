@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<section class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-art" aria-hidden="true">
+      <div class="auth-art-inner">
+        <img src="/images/logo.svg" alt="" width="56" height="56">
+        <ul class="auth-perks">
+          <li>Đánh dấu sách muốn đọc, đang đọc, đã đọc</li>
+          <li>Theo dõi số trang và thống kê theo năm</li>
+          <li>Viết review, bình chọn review hữu ích</li>
+          <li>Đóng góp sách mới cho cộng đồng</li>
+        </ul>
+      </div>
+    </div>
+    <form class="auth-form" action="/dang-ky" method="post" data-validate="register" novalidate>
+      <h1>Tạo tài khoản</h1>
+      <p class="muted">Miễn phí, chỉ mất một phút.</p>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label class="form-label" for="display_name">Tên hiển thị</label>
+        <input class="input" id="display_name" name="display_name" required minlength="2" maxlength="100" value="<%= values.display_name || '' %>" placeholder="VD: Nguyễn Văn A">
+        <%- include('../partials/field-error', { name: 'display_name' }) %>
+      </div>
+      <div class="field">
+        <label class="form-label" for="username">Tên đăng nhập</label>
+        <input class="input" id="username" name="username" required pattern="[a-z0-9_.]{4,30}" maxlength="30" value="<%= values.username || '' %>" autocomplete="username" placeholder="chữ thường, số, _ hoặc .">
+        <%- include('../partials/field-error', { name: 'username' }) %>
+      </div>
+      <div class="field">
+        <label class="form-label" for="email">Email</label>
+        <input class="input" type="email" id="email" name="email" required maxlength="120" value="<%= values.email || '' %>" autocomplete="email">
+        <%- include('../partials/field-error', { name: 'email' }) %>
+      </div>
+      <div class="field">
+        <label class="form-label" for="password">Mật khẩu</label>
+        <div class="password-field">
+          <input class="input" type="password" id="password" name="password" required minlength="6" autocomplete="new-password">
+          <button type="button" class="toggle-password" aria-label="Hiện mật khẩu"><%- h.icon('eye') %></button>
+        </div>
+        <div class="strength" id="strength" aria-live="polite"><span></span></div>
+        <%- include('../partials/field-error', { name: 'password' }) %>
+      </div>
+      <div class="field">
+        <label class="form-label" for="confirm_password">Nhập lại mật khẩu</label>
+        <input class="input" type="password" id="confirm_password" name="confirm_password" required autocomplete="new-password">
+        <%- include('../partials/field-error', { name: 'confirm_password' }) %>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Đăng ký</button>
+      <p class="auth-switch">Đã có tài khoản? <a href="/dang-nhap">Đăng nhập</a></p>
+    </form>
+  </div>
+</section>
+<%- include('../partials/footer', { scripts: ['validate.js'] }) %>
