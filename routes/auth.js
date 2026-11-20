@@ -2,6 +2,9 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
+const { requireLogin } = require('../middleware/auth');
+const { verifyCsrf } = require('../middleware/security');
+const { avatarUpload, removeUpload } = require('../middleware/upload');
 const { clean } = require('../utils/helpers');
 
 const router = express.Router();
@@ -61,4 +64,57 @@ router.post('/dang-xuat', (req, res) => {
   req.session.destroy(() => res.redirect('/'));
 });
 
+// ---------- Hồ sơ cá nhân ----------
+router.get('/tai-khoan', requireLogin, (req, res) => {
+  res.render('account', { title: 'Tài khoản của tôi', values: req.user, errors: {} });
+});
+
+router.post('/tai-khoan', requireLogin, avatarUpload, async (req, res, next) => {
+  const render = (errors, status = 400) => {
+    if (req.file) removeUpload('/uploads/avatars/' + req.file.filename);
+    return res.status(status).render('account', { title: 'Tài khoản của tôi', values: { ...req.user, ...req.body }, errors });
+  };
+  if (req.uploadError) return render({ avatar: req.uploadError });
+  verifyCsrf(req, res, async () => {
+    try {
+      const display_name = clean(req.body.display_name, 100);
+      const bio = clean(req.body.bio, 500) || null;
+      const email = clean(req.body.email, 120).toLowerCase();
+      const errors = {};
+      if (display_name.length < 2) errors.display_name = 'Tên hiển thị phải có ít nhất 2 ký tự.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Email không hợp lệ.';
+      else {
+        const [dup] = await pool.query('SELECT id FROM users WHERE email = ? AND id <> ?', [email, req.user.id]);
+        if (dup.length) errors.email = 'Email đã được tài khoản khác sử dụng.';
+      }
+      if (Object.keys(errors).length) return render(errors);
+      const fields = { display_name, bio, email };
+      if (req.file) fields.avatar = '/uploads/avatars/' + req.file.filename;
+      await pool.query('UPDATE users SET ? WHERE id = ?', [fields, req.user.id]);
+      if (req.file) removeUpload(req.user.avatar);
+      req.flash('success', 'Đã cập nhật hồ sơ.');
+      res.redirect('/tai-khoan');
+    } catch (err) { next(err); }
+  });
+});
+
+router.post('/tai-khoan/mat-khau', requireLogin, async (req, res, next) => {
+  try {
+    const { current_password: current = '', new_password: pwd = '', confirm_password: confirm = '' } = req.body;
+    const [[row]] = await pool.query('SELECT password_hash FROM users WHERE id = ?', [req.user.id]);
+    let error = null;
+    if (!(await bcrypt.compare(String(current), row.password_hash))) error = 'Mật khẩu hiện tại không đúng.';
+    else if (String(pwd).length < 6 || !/[A-Za-z]/.test(pwd) || !/\d/.test(pwd)) error = 'Mật khẩu mới tối thiểu 6 ký tự, có cả chữ và số.';
+    else if (pwd !== confirm) error = 'Mật khẩu nhập lại không khớp.';
+    if (error) {
+      req.flash('error', error);
+    } else {
+      await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(pwd, 10), req.user.id]);
+      req.flash('success', 'Đã đổi mật khẩu.');
+    }
+    res.redirect('/tai-khoan#doi-mat-khau');
+  } catch (err) { next(err); }
+});
+
 module.exports = router;
+
