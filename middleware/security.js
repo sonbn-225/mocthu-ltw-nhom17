@@ -25,6 +25,7 @@ function verifyCsrf(req, res, next) {
 // Áp dụng cho mọi request ghi, trừ form multipart (được kiểm tra sau khi multer đọc xong body)
 function csrfGuard(req, res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+  if (req.is('multipart/form-data')) return next();
   return verifyCsrf(req, res, next);
 }
 

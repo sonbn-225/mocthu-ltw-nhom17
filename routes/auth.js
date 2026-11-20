@@ -25,7 +25,9 @@ router.post('/dang-nhap', async (req, res, next) => {
     if (!user || !(await bcrypt.compare(password, user.password_hash))) {
       return fail('Tên đăng nhập hoặc mật khẩu không đúng.');
     }
+    if (user.is_locked) return fail('Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.');
     req.session.userId = user.id;
+    if (req.body.remember) req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
     req.session.save(() => res.redirect(user.role === 'admin' ? '/admin' : '/tu-sach'));
   } catch (err) { next(err); }
 });
