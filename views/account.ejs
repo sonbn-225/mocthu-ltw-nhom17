@@ -1,0 +1,50 @@
+<%- include('partials/header') %>
+<section class="container section narrow">
+  <div class="page-head"><div><p class="eyebrow"><%- h.icon('user') %> Tài khoản</p><h1>Hồ sơ của tôi</h1></div></div>
+  <form class="card form-card" action="/tai-khoan" method="post" enctype="multipart/form-data" data-validate="profile" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="account-grid">
+      <div class="avatar-picker">
+        <div class="avatar-preview">
+          <% if (currentUser.avatar) { %><img id="avatar-preview-img" src="<%= currentUser.avatar %>" alt="Ảnh đại diện"><% } else { %><img id="avatar-preview-img" src="/images/logo.svg" alt="Ảnh đại diện"><% } %>
+        </div>
+        <label class="btn btn-ghost btn-sm file-btn"><%- h.icon('upload') %><span>Đổi ảnh</span>
+          <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp" data-preview="avatar-preview-img"></label>
+        <%- include('partials/field-error', { name: 'avatar' }) %>
+      </div>
+      <div class="form-fields">
+        <div class="field field-wide">
+          <label class="form-label">Tên đăng nhập</label>
+          <input class="input" value="<%= currentUser.username %>" disabled>
+        </div>
+        <div class="field field-wide">
+          <label class="form-label" for="display_name">Tên hiển thị <span class="req">*</span></label>
+          <input class="input" id="display_name" name="display_name" required minlength="2" maxlength="100" value="<%= values.display_name %>">
+          <%- include('partials/field-error', { name: 'display_name' }) %>
+        </div>
+        <div class="field field-wide">
+          <label class="form-label" for="email">Email <span class="req">*</span></label>
+          <input class="input" type="email" id="email" name="email" required maxlength="120" value="<%= values.email %>">
+          <%- include('partials/field-error', { name: 'email' }) %>
+        </div>
+        <div class="field field-wide">
+          <label class="form-label" for="bio">Giới thiệu ngắn</label>
+          <textarea class="input" id="bio" name="bio" rows="3" maxlength="500"><%= values.bio || '' %></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Lưu hồ sơ</button></div>
+  </form>
+
+  <form class="card form-card" id="doi-mat-khau" action="/tai-khoan/mat-khau" method="post" data-validate="password" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2 class="h-small">Đổi mật khẩu</h2>
+    <div class="form-fields">
+      <div class="field field-wide"><label class="form-label" for="current_password">Mật khẩu hiện tại</label><input class="input" type="password" id="current_password" name="current_password" required autocomplete="current-password"></div>
+      <div class="field"><label class="form-label" for="new_password">Mật khẩu mới</label><input class="input" type="password" id="new_password" name="new_password" required minlength="6" autocomplete="new-password"><p class="field-error" id="err-new_password" hidden></p></div>
+      <div class="field"><label class="form-label" for="confirm_password">Nhập lại</label><input class="input" type="password" id="confirm_password" name="confirm_password" required autocomplete="new-password"><p class="field-error" id="err-confirm_password" hidden></p></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-ghost" type="submit">Đổi mật khẩu</button></div>
+  </form>
+</section>
+<%- include('partials/footer', { scripts: ['validate.js'] }) %>

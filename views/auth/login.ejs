@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<section class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-art" aria-hidden="true">
+      <div class="auth-art-inner">
+        <img src="/images/logo.svg" alt="" width="56" height="56">
+        <p class="auth-quote">“Đọc sách là cách ngồi yên một chỗ mà vẫn đi được thật xa.”</p>
+        <p class="auth-quote-by">— Mộc Thư</p>
+      </div>
+    </div>
+    <form class="auth-form" action="/dang-nhap" method="post" data-validate="login" novalidate>
+      <h1>Đăng nhập</h1>
+      <p class="muted">Chào bạn quay lại với tủ sách của mình.</p>
+      <% if (error) { %><div class="alert alert-error" role="alert"><%- h.icon('x') %><span><%= error %></span></div><% } %>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="next" value="<%= next %>">
+      <div class="field">
+        <label class="form-label" for="username">Tên đăng nhập hoặc email</label>
+        <input class="input" id="username" name="username" required autocomplete="username" value="<%= values.username || '' %>" autofocus>
+        <p class="field-error" id="err-username" hidden></p>
+      </div>
+      <div class="field">
+        <label class="form-label" for="password">Mật khẩu</label>
+        <div class="password-field">
+          <input class="input" type="password" id="password" name="password" required autocomplete="current-password">
+          <button type="button" class="toggle-password" aria-label="Hiện mật khẩu"><%- h.icon('eye') %></button>
+        </div>
+        <p class="field-error" id="err-password" hidden></p>
+      </div>
+      <label class="check"><input type="checkbox" name="remember" value="1"> Ghi nhớ đăng nhập 30 ngày</label>
+      <button class="btn btn-primary btn-block" type="submit">Đăng nhập</button>
+      <p class="auth-switch">Chưa có tài khoản? <a href="/dang-ky">Đăng ký ngay</a></p>
+    </form>
+  </div>
+</section>
+<%- include('../partials/footer', { scripts: ['validate.js'] }) %>
