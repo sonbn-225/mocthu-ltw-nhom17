@@ -80,5 +80,94 @@ async function listAuthorNames() {
   return rows.map((r) => r.name);
 }
 
+// Kiểm tra dữ liệu form sách phía server (luôn kiểm tra lại dù client đã validate)
+function validateBookInput(body) {
+  const data = {
+    title: clean(body.title, 200),
+    original_title: clean(body.original_title, 200) || null,
+    authors: clean(body.authors, 400),
+    genre_id: toInt(body.genre_id),
+    publisher: clean(body.publisher, 120),
+    publish_year: body.publish_year ? toInt(body.publish_year) : null,
+    pages: body.pages ? toInt(body.pages) : null,
+    isbn: clean(body.isbn, 17).replace(/[\s-]/g, '') || null,
+    language: clean(body.language, 40) || 'Tiếng Việt',
+    description: clean(body.description, 5000) || null,
+  };
+  const errors = {};
+  const thisYear = new Date().getFullYear();
+  if (data.title.length < 2) errors.title = 'Tên sách phải có ít nhất 2 ký tự.';
+  const authorList = data.authors.split(',').map((s) => s.trim()).filter(Boolean);
+  if (!authorList.length) errors.authors = 'Nhập ít nhất một tác giả (nhiều tác giả cách nhau bằng dấu phẩy).';
+  if (!data.genre_id) errors.genre_id = 'Hãy chọn thể loại.';
+  if (data.publish_year !== null && (data.publish_year < 1000 || data.publish_year > thisYear)) errors.publish_year = `Năm phát hành từ 1000 đến ${thisYear}.`;
+  if (data.pages !== null && (data.pages < 1 || data.pages > 10000)) errors.pages = 'Số trang từ 1 đến 10000.';
+  if (data.isbn && !/^(\d{9}[\dXx]|\d{13})$/.test(data.isbn)) errors.isbn = 'ISBN gồm 10 hoặc 13 chữ số.';
+  data.authorList = [...new Set(authorList.map((a) => a.slice(0, 120)))];
+  return { data, errors };
+}
 
-module.exports = { listBooks, getBook, ratingBreakdown, listGenres, listPublishers, listAuthorNames, SORTS };
+// Tìm tác giả/NXB theo tên, chưa có thì tạo mới (Authority control đơn giản)
+async function resolveAuthorIds(conn, names) {
+  const ids = [];
+  for (const name of names) {
+    const [found] = await conn.query('SELECT id FROM authors WHERE name = ?', [name]);
+    if (found.length) ids.push(found[0].id);
+    else {
+      const [res] = await conn.query('INSERT INTO authors (name) VALUES (?)', [name]);
+      ids.push(res.insertId);
+    }
+  }
+  return ids;
+}
+
+async function resolvePublisherId(conn, name) {
+  if (!name) return null;
+  const [found] = await conn.query('SELECT id FROM publishers WHERE name = ?', [name]);
+  if (found.length) return found[0].id;
+  const [res] = await conn.query('INSERT INTO publishers (name) VALUES (?)', [name]);
+  return res.insertId;
+}
+
+// Thêm mới (id = null) hoặc cập nhật sách trong 1 transaction
+async function saveBook(data, { id = null, status, createdBy = null, coverImage } = {}) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const publisherId = await resolvePublisherId(conn, data.publisher);
+    const fields = {
+      title: data.title, original_title: data.original_title, isbn: data.isbn, genre_id: data.genre_id,
+      publisher_id: publisherId, publish_year: data.publish_year, pages: data.pages,
+      language: data.language, description: data.description,
+    };
+    if (status) fields.status = status;
+    if (coverImage !== undefined) fields.cover_image = coverImage;
+    let bookId = id;
+    if (id) {
+      await conn.query('UPDATE books SET ? WHERE id = ?', [fields, id]);
+      await conn.query('DELETE FROM book_authors WHERE book_id = ?', [id]);
+    } else {
+      fields.created_by = createdBy;
+      const [res] = await conn.query('INSERT INTO books SET ?', [fields]);
+      bookId = res.insertId;
+    }
+    const authorIds = await resolveAuthorIds(conn, data.authorList);
+    for (const aid of authorIds) {
+      await conn.query('INSERT INTO book_authors (book_id, author_id) VALUES (?, ?)', [bookId, aid]);
+    }
+    await conn.commit();
+    return bookId;
+  } catch (err) {
+    await conn.rollback();
+    if (err.code === 'ER_DUP_ENTRY' && /isbn/i.test(err.message)) {
+      const e = new Error('ISBN này đã có trong kho sách.');
+      e.field = 'isbn';
+      throw e;
+    }
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
+module.exports = { listBooks, getBook, ratingBreakdown, listGenres, listPublishers, listAuthorNames, validateBookInput, saveBook, SORTS };
