@@ -130,4 +130,52 @@ router.post('/reviews/:id/like', requireLogin, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// ---------- API quản trị ----------
+router.patch('/admin/books/:id/status', requireAdmin, async (req, res, next) => {
+  try {
+    const status = req.body.status;
+    if (!BOOK_STATUS[status]) return bad(res, 'Trạng thái không hợp lệ.');
+    const [result] = await pool.query('UPDATE books SET status = ? WHERE id = ?', [status, toInt(req.params.id)]);
+    if (!result.affectedRows) return bad(res, 'Không tìm thấy sách.', 404);
+    ok(res, { message: `Đã chuyển sang "${BOOK_STATUS[status]}".`, status, status_label: BOOK_STATUS[status] });
+  } catch (err) { next(err); }
+});
+
+router.delete('/admin/books/:id', requireAdmin, async (req, res, next) => {
+  try {
+    const [[book]] = await pool.query('SELECT id, title, cover_image FROM books WHERE id = ?', [toInt(req.params.id)]);
+    if (!book) return bad(res, 'Không tìm thấy sách.', 404);
+    await pool.query('DELETE FROM books WHERE id = ?', [book.id]); // review, tủ sách, tác giả liên kết xóa theo CASCADE
+    removeUpload(book.cover_image);
+    ok(res, { message: `Đã xóa "${book.title}".` });
+  } catch (err) { next(err); }
+});
+
+router.patch('/admin/reviews/:id', requireAdmin, async (req, res, next) => {
+  try {
+    const status = req.body.status;
+    if (!['visible', 'hidden'].includes(status)) return bad(res, 'Trạng thái không hợp lệ.');
+    const [result] = await pool.query('UPDATE reviews SET status = ? WHERE id = ?', [status, toInt(req.params.id)]);
+    if (!result.affectedRows) return bad(res, 'Không tìm thấy review.', 404);
+    ok(res, { message: status === 'hidden' ? 'Đã ẩn review.' : 'Đã hiện lại review.', status });
+  } catch (err) { next(err); }
+});
+
+router.patch('/admin/users/:id', requireAdmin, async (req, res, next) => {
+  try {
+    const id = toInt(req.params.id);
+    if (id === req.user.id) return bad(res, 'Không thể tự khóa hoặc đổi quyền của chính mình.');
+    const fields = {};
+    if (req.body.role !== undefined) {
+      if (!['user', 'admin'].includes(req.body.role)) return bad(res, 'Quyền không hợp lệ.');
+      fields.role = req.body.role;
+    }
+    if (req.body.is_locked !== undefined) fields.is_locked = req.body.is_locked ? 1 : 0;
+    if (!Object.keys(fields).length) return bad(res, 'Không có gì để cập nhật.');
+    const [result] = await pool.query('UPDATE users SET ? WHERE id = ?', [fields, id]);
+    if (!result.affectedRows) return bad(res, 'Không tìm thấy người dùng.', 404);
+    ok(res, { message: 'Đã cập nhật tài khoản.', ...fields });
+  } catch (err) { next(err); }
+});
+
 module.exports = router;
