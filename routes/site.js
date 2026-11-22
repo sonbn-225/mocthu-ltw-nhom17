@@ -47,7 +47,9 @@ router.get('/sach/:id', async (req, res, next) => {
     const id = toInt(req.params.id);
     const book = id && await Books.getBook(id);
     const isAdmin = req.user && req.user.role === 'admin';
-    if (!book || (book.status !== 'approved' && !isAdmin)) {
+    const isOwner = req.user && book && book.created_by === req.user.id;
+    // Sách chưa duyệt chỉ người đóng góp và quản trị viên được xem
+    if (!book || (book.status !== 'approved' && !isAdmin && !isOwner)) {
       return res.status(404).render('error', { title: 'Không tìm thấy sách', code: 404, message: 'Cuốn sách này không tồn tại hoặc chưa được duyệt.' });
     }
     const userId = req.user ? req.user.id : 0;
