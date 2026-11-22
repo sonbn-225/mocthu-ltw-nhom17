@@ -1,0 +1,11 @@
+<% if (pager.totalPages > 1) { %>
+<nav class="pagination" aria-label="Phân trang">
+  <% if (pager.page > 1) { %><a href="<%= h.buildQuery(base, query, { page: pager.page - 1 }) %>" rel="prev">‹ Trước</a><% } %>
+  <% for (let p = 1; p <= pager.totalPages; p++) { %>
+    <% if (p === 1 || p === pager.totalPages || Math.abs(p - pager.page) <= 1) { %>
+      <a href="<%= h.buildQuery(base, query, { page: p }) %>" class="<%= p === pager.page ? 'current' : '' %>" <%- p === pager.page ? 'aria-current="page"' : '' %>><%= p %></a>
+    <% } else if (Math.abs(p - pager.page) === 2) { %><span class="gap">…</span><% } %>
+  <% } %>
+  <% if (pager.page < pager.totalPages) { %><a href="<%= h.buildQuery(base, query, { page: pager.page + 1 }) %>" rel="next">Sau ›</a><% } %>
+</nav>
+<% } %>
