@@ -1,0 +1,96 @@
+<%- include('partials/header') %>
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow"><%- h.icon('leaf') %> Góc đọc của nhóm 17</p>
+      <h1>Mỗi cuốn sách là một <em>vân gỗ</em> trong đời đọc của bạn.</h1>
+      <p class="lead">Ghi lại sách đã đọc, đang đọc và muốn đọc. Đọc review thật từ những người cùng mê sách, rồi để lại cảm nhận của riêng mình.</p>
+      <form class="hero-search" action="/sach" method="get" role="search">
+        <%- h.icon('search') %>
+        <input type="search" name="q" placeholder="Bạn đang tìm cuốn nào?" aria-label="Tìm sách">
+        <button class="btn btn-primary" type="submit">Tìm sách</button>
+      </form>
+      <ul class="hero-stats">
+        <li><strong><%= stats.books %></strong><span>đầu sách</span></li>
+        <li><strong><%= stats.reviews %></strong><span>bài review</span></li>
+        <li><strong><%= stats.members %></strong><span>thành viên</span></li>
+      </ul>
+    </div>
+    <div class="hero-shelf" aria-hidden="true">
+      <% topRated.slice(0, 5).forEach(function (b, i) { %>
+        <img class="hero-book hb-<%= i %>" src="<%= h.coverOf(b) %>" alt="">
+      <% }) %>
+      <div class="hero-plank"></div>
+    </div>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="chip-row" aria-label="Thể loại">
+    <% genres.forEach(function (g) { %>
+      <a class="chip" href="/sach?genre=<%= g.slug %>"><%= g.name %> <span class="chip-count"><%= g.book_count %></span></a>
+    <% }) %>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head">
+    <h2>Được chấm cao</h2>
+    <a class="link-more" href="/sach?sort=rating">Xem tất cả →</a>
+  </div>
+  <div class="book-grid">
+    <% topRated.forEach(function (book) { %><%- include('partials/book-card', { book }) %><% }) %>
+  </div>
+</section>
+
+<section class="section section-paper">
+  <div class="container">
+    <div class="section-head">
+      <h2>Review mới nhất</h2>
+    </div>
+    <div class="review-feed">
+      <% latestReviews.forEach(function (r) { %>
+        <article class="feed-item">
+          <a href="/sach/<%= r.book_id %>" class="feed-cover"><img src="<%= h.coverOf(r) %>" alt="Bìa <%= r.book_title %>" loading="lazy"></a>
+          <div class="feed-body">
+            <div class="feed-meta">
+              <%- include('partials/avatar', { user: r, size: 28 }) %>
+              <a href="/u/<%= r.username %>"><%= r.display_name %></a>
+              <span class="muted">· <%= h.formatDate(r.created_at) %></span>
+            </div>
+            <h3><a href="/sach/<%= r.book_id %>"><%= r.book_title %></a></h3>
+            <%- h.stars(r.rating, 'stars-sm') %>
+            <% if (r.has_spoiler) { %>
+              <p class="feed-text spoiler-note">Review có tiết lộ nội dung - mở trang sách để đọc.</p>
+            <% } else { %>
+              <p class="feed-text"><% if (r.title) { %><strong><%= r.title %>.</strong> <% } %><%= r.content.length > 160 ? r.content.slice(0, 160) + '…' : r.content %></p>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head">
+    <h2>Mới lên kệ</h2>
+    <a class="link-more" href="/sach">Vào kho sách →</a>
+  </div>
+  <div class="book-grid">
+    <% newest.forEach(function (book) { %><%- include('partials/book-card', { book }) %><% }) %>
+  </div>
+</section>
+
+<% if (!currentUser) { %>
+<section class="container section">
+  <div class="cta-card">
+    <div>
+      <h2>Bắt đầu tủ sách của riêng bạn</h2>
+      <p>Đăng ký miễn phí để đánh dấu sách, theo dõi tiến độ đọc và viết review.</p>
+    </div>
+    <a class="btn btn-accent" href="/dang-ky">Tạo tài khoản</a>
+  </div>
+</section>
+<% } %>
+<%- include('partials/footer') %>

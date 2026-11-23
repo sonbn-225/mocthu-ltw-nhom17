@@ -1,0 +1,170 @@
+<%- include('partials/header', { scripts: ['book.js'] }) %>
+<% const total = book.review_count; const maxCount = Math.max(1, ...Object.values(breakdown)); %>
+<section class="container section book-detail">
+  <nav class="breadcrumb" aria-label="Đường dẫn">
+    <a href="/sach">Kho sách</a>
+    <% if (book.genre_name) { %><span>/</span><a href="/sach?genre=<%= book.genre_slug %>"><%= book.genre_name %></a><% } %>
+    <span>/</span><span aria-current="page"><%= book.title %></span>
+  </nav>
+
+  <% if (book.status !== 'approved') { %>
+    <div class="notice notice-<%= book.status %>">
+      <%- h.icon('bookmark') %>
+      <span>Sách đang ở trạng thái <strong><%= h.BOOK_STATUS[book.status] %></strong>. Chỉ bạn và quản trị viên nhìn thấy trang này cho tới khi được duyệt.</span>
+    </div>
+  <% } %>
+
+  <div class="detail-grid">
+    <aside class="detail-side">
+      <div class="detail-cover"><img src="<%= h.coverOf(book) %>" alt="Bìa sách <%= book.title %>"></div>
+
+      <div class="shelf-box" id="shelf-box" data-book-id="<%= book.id %>" data-pages="<%= book.pages || '' %>">
+        <% if (!currentUser) { %>
+          <a class="btn btn-primary btn-block" href="/dang-nhap?next=/sach/<%= book.id %>"><%- h.icon('bookmark') %>Đăng nhập để thêm vào tủ</a>
+        <% } else if (book.status === 'approved') { %>
+          <p class="shelf-box-label">Trong tủ sách của bạn</p>
+          <div class="segmented" role="radiogroup" aria-label="Trạng thái đọc">
+            <% Object.entries(h.SHELF_STATUS).forEach(function ([key, label]) { %>
+              <button type="button" role="radio" class="seg-btn <%= shelf && shelf.status === key ? 'active' : '' %>" data-status="<%= key %>" aria-checked="<%= shelf && shelf.status === key ? 'true' : 'false' %>"><%= label %></button>
+            <% }) %>
+          </div>
+          <div class="progress-box" id="progress-box" <%- shelf && shelf.status === 'reading' ? '' : 'hidden' %>>
+            <label for="current-page">Đang ở trang</label>
+            <div class="progress-input">
+              <input class="input" type="number" min="0" <%- book.pages ? 'max="' + book.pages + '"' : '' %> id="current-page" value="<%= shelf ? shelf.current_page : 0 %>">
+              <span class="muted">/ <%= book.pages || '?' %></span>
+              <button type="button" class="btn btn-sm btn-primary" id="save-page">Lưu</button>
+            </div>
+            <div class="progress"><span id="progress-bar" style="width:<%= shelf && book.pages ? Math.min(100, Math.round(shelf.current_page / book.pages * 100)) : 0 %>%"></span></div>
+          </div>
+          <button type="button" class="btn btn-link btn-sm danger" id="remove-shelf" <%- shelf ? '' : 'hidden' %>><%- h.icon('trash') %>Bỏ khỏi tủ</button>
+        <% } %>
+      </div>
+
+      <ul class="reader-counts">
+        <li><strong><%= readers.read_count || 0 %></strong> đã đọc</li>
+        <li><strong><%= readers.reading_count || 0 %></strong> đang đọc</li>
+        <li><strong><%= readers.want_count || 0 %></strong> muốn đọc</li>
+      </ul>
+    </aside>
+
+    <div class="detail-main">
+      <% if (book.genre_name) { %><a class="chip" href="/sach?genre=<%= book.genre_slug %>"><%= book.genre_name %></a><% } %>
+      <h1 class="detail-title"><%= book.title %></h1>
+      <% if (book.original_title) { %><p class="detail-original"><%= book.original_title %></p><% } %>
+      <p class="detail-author">của <strong><%= book.authors || 'Chưa rõ tác giả' %></strong></p>
+
+      <div class="rating-summary">
+        <span class="rating-big"><%= total ? h.fmtRating(book.avg_rating) : '–' %></span>
+        <div>
+          <%- h.stars(book.avg_rating, 'stars-lg') %>
+          <p class="muted"><%= total %> review</p>
+        </div>
+      </div>
+
+      <dl class="meta-list">
+        <div><dt>Nhà xuất bản</dt><dd><%= book.publisher_name || '—' %></dd></div>
+        <div><dt>Năm phát hành</dt><dd><%= book.publish_year || '—' %></dd></div>
+        <div><dt>Số trang</dt><dd><%= book.pages || '—' %></dd></div>
+        <div><dt>Ngôn ngữ</dt><dd><%= book.language %></dd></div>
+        <div><dt>ISBN</dt><dd><%= book.isbn || '—' %></dd></div>
+      </dl>
+
+      <% if (book.description) { %>
+        <div class="prose"><h2 class="h-small">Giới thiệu</h2><p><%= book.description %></p></div>
+      <% } %>
+
+      <% if (currentUser && currentUser.role === 'admin') { %>
+        <a class="btn btn-ghost btn-sm" href="/admin/sach/<%= book.id %>/sua"><%- h.icon('edit') %>Sửa trong trang quản trị</a>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="section section-paper" id="reviews">
+  <div class="container review-layout">
+    <div class="review-aside">
+      <h2>Cảm nhận của người đọc</h2>
+      <ul class="breakdown" aria-label="Phân bố số sao">
+        <% [5, 4, 3, 2, 1].forEach(function (s) { %>
+          <li><span><%= s %> sao</span><span class="bar"><span style="width:<%= Math.round(breakdown[s] / maxCount * 100) %>%"></span></span><span class="muted"><%= breakdown[s] %></span></li>
+        <% }) %>
+      </ul>
+
+      <% if (currentUser && book.status === 'approved') { %>
+        <form class="card review-form" id="review-form" data-book-id="<%= book.id %>" novalidate>
+          <h3><%= myReview ? 'Sửa review của bạn' : 'Viết review' %></h3>
+          <fieldset class="star-input" aria-describedby="err-rating">
+            <legend class="form-label">Chấm điểm <span class="req">*</span></legend>
+            <div class="star-pick">
+            <% for (let s = 5; s >= 1; s--) { %>
+              <input type="radio" id="rate-<%= s %>" name="rating" value="<%= s %>" <%= myReview && myReview.rating === s ? 'checked' : '' %>>
+              <label for="rate-<%= s %>" title="<%= s %> sao"><%- h.icon('star') %><span class="sr-only"><%= s %> sao</span></label>
+            <% } %>
+            </div>
+          </fieldset>
+          <p class="field-error" id="err-rating" hidden></p>
+          <label class="form-label" for="review-title">Tiêu đề</label>
+          <input class="input" id="review-title" name="title" maxlength="150" value="<%= myReview ? (myReview.title || '') : '' %>" placeholder="Tóm gọn cảm nhận trong một câu">
+          <label class="form-label" for="review-content">Nội dung <span class="req">*</span></label>
+          <textarea class="input" id="review-content" name="content" rows="6" maxlength="5000" placeholder="Bạn thích hoặc chưa thích điều gì ở cuốn sách này? (tối thiểu 20 ký tự)"><%= myReview ? myReview.content : '' %></textarea>
+          <div class="form-row-between">
+            <p class="field-error" id="err-content" hidden></p>
+            <span class="char-count muted" id="char-count">0 / 5000</span>
+          </div>
+          <label class="check"><input type="checkbox" name="has_spoiler" value="1" <%= myReview && myReview.has_spoiler ? 'checked' : '' %>> Review có tiết lộ nội dung (spoiler)</label>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit"><%= myReview ? 'Cập nhật review' : 'Đăng review' %></button>
+            <% if (myReview) { %><button class="btn btn-link danger" type="button" id="delete-review" data-review-id="<%= myReview.id %>">Xóa review</button><% } %>
+          </div>
+          <% if (myReview && myReview.status === 'hidden') { %><p class="hint">Review của bạn đang bị ẩn bởi quản trị viên.</p><% } %>
+        </form>
+      <% } else if (!currentUser) { %>
+        <div class="card"><p><a href="/dang-nhap?next=/sach/<%= book.id %>%23reviews">Đăng nhập</a> để viết review cho cuốn sách này.</p></div>
+      <% } %>
+    </div>
+
+    <div class="review-list">
+      <% if (!reviews.length) { %>
+        <div class="empty-state small"><%- h.icon('message', 'ic-lg') %><p>Chưa có review nào. Hãy là người đầu tiên!</p></div>
+      <% } %>
+      <% reviews.forEach(function (r) { const mine = currentUser && r.user_id === currentUser.id; %>
+        <article class="review <%= mine ? 'review-mine' : '' %>" id="review-<%= r.id %>">
+          <header class="review-head">
+            <%- include('partials/avatar', { user: r, size: 40 }) %>
+            <div>
+              <a class="review-author" href="/u/<%= r.username %>"><%= r.display_name %></a>
+              <% if (mine) { %><span class="badge badge-moss">Của bạn</span><% } %>
+              <% if (r.reader_status) { %><span class="badge"><%= h.SHELF_STATUS[r.reader_status] %></span><% } %>
+              <div class="review-sub"><%- h.stars(r.rating, 'stars-sm') %><span class="muted"><%= h.formatDate(r.created_at) %><%= r.updated_at > r.created_at ? ' · đã sửa' : '' %></span></div>
+            </div>
+          </header>
+          <% if (r.title) { %><h3 class="review-title"><%= r.title %></h3><% } %>
+          <div class="review-content <%= r.has_spoiler && !mine ? 'is-spoiler' : '' %>">
+            <p><%= r.content %></p>
+            <% if (r.has_spoiler && !mine) { %><button type="button" class="spoiler-reveal">Review có spoiler - bấm để đọc</button><% } %>
+          </div>
+          <footer class="review-foot">
+            <% if (currentUser && !mine) { %>
+              <button type="button" class="like-btn <%= r.liked ? 'liked' : '' %>" data-review-id="<%= r.id %>" aria-pressed="<%= r.liked ? 'true' : 'false' %>"><%- h.icon('thumb') %><span>Hữu ích</span><span class="like-count"><%= r.likes %></span></button>
+            <% } else { %>
+              <span class="like-static"><%- h.icon('thumb') %><span class="like-count"><%= r.likes %></span> thấy hữu ích</span>
+            <% } %>
+          </footer>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<% if (related.length) { %>
+<section class="container section">
+  <div class="section-head"><h2>Cùng thể loại</h2></div>
+  <div class="mini-shelf">
+    <% related.forEach(function (b) { %>
+      <a class="mini-book" href="/sach/<%= b.id %>"><img src="<%= h.coverOf(b) %>" alt="" loading="lazy"><span><%= b.title %></span></a>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+<%- include('partials/footer', { scripts: ['book.js'] }) %>
