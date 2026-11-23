@@ -1,0 +1,65 @@
+<%- include('partials/header') %>
+<section class="container section">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><%- h.icon('shelf') %> Tủ sách cá nhân</p>
+      <h1>Tủ sách của <%= currentUser.display_name %></h1>
+      <p class="muted">Năm nay bạn đã đọc xong <strong><%= yearStats.books_this_year %></strong> cuốn · <strong><%= Number(yearStats.pages_this_year).toLocaleString('vi-VN') %></strong> trang.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="/u/<%= currentUser.username %>"><%- h.icon('user') %>Trang công khai</a>
+      <a class="btn btn-primary" href="/sach"><%- h.icon('plus') %>Thêm sách</a>
+    </div>
+  </div>
+
+  <nav class="tabs" aria-label="Lọc theo trạng thái">
+    <a href="/tu-sach" class="<%= tab === 'all' ? 'active' : '' %>">Tất cả <span><%= counts.all %></span></a>
+    <% Object.entries(h.SHELF_STATUS).forEach(function ([key, label]) { %>
+      <a href="/tu-sach?tab=<%= key %>" class="<%= tab === key ? 'active' : '' %>"><%= label %> <span><%= counts[key] %></span></a>
+    <% }) %>
+  </nav>
+
+  <% if (!items.length) { %>
+    <div class="empty-state">
+      <%- h.icon('shelf', 'ic-lg') %>
+      <h2>Ngăn này còn trống</h2>
+      <p>Vào kho sách, mở một cuốn bạn thích và bấm “Muốn đọc” hoặc “Đang đọc”.</p>
+      <a class="btn btn-primary" href="/sach">Khám phá kho sách</a>
+    </div>
+  <% } else { %>
+    <ul class="shelf-list">
+      <% items.forEach(function (it) { const pct = it.pages ? Math.min(100, Math.round(it.current_page / it.pages * 100)) : 0; %>
+        <li class="shelf-item" data-book-id="<%= it.book_id %>" data-pages="<%= it.pages || '' %>">
+          <a href="/sach/<%= it.book_id %>" class="shelf-cover"><img src="<%= h.coverOf(it) %>" alt="" loading="lazy"></a>
+          <div class="shelf-info">
+            <h3><a href="/sach/<%= it.book_id %>"><%= it.title %></a></h3>
+            <p class="muted"><%= it.authors %></p>
+            <% if (it.book_status !== 'approved') { %><span class="badge badge-<%= it.book_status %>"><%= h.BOOK_STATUS[it.book_status] %></span><% } %>
+            <div class="shelf-progress" <%- it.status === 'reading' ? '' : 'hidden' %>>
+              <div class="progress"><span style="width:<%= pct %>%"></span></div>
+              <label class="progress-inline">Trang <input class="input input-xs page-input" type="number" min="0" <%- it.pages ? 'max="' + it.pages + '"' : '' %> value="<%= it.current_page %>" aria-label="Trang đang đọc"> / <%= it.pages || '?' %></label>
+            </div>
+            <p class="shelf-dates muted">
+              <% if (it.started_at) { %>Bắt đầu <%= h.formatDate(it.started_at) %><% } %>
+              <% if (it.finished_at) { %> · Xong <%= h.formatDate(it.finished_at) %><% } %>
+              <% if (it.my_rating) { %> · Bạn chấm <%- h.stars(it.my_rating, 'stars-xs') %><% } %>
+            </p>
+            <details class="note">
+              <summary>Ghi chú riêng<%= it.private_note ? '' : ' (chưa có)' %></summary>
+              <textarea class="input note-input" rows="2" maxlength="2000" placeholder="Chỉ mình bạn thấy ghi chú này"><%= it.private_note || '' %></textarea>
+              <button type="button" class="btn btn-sm btn-ghost save-note">Lưu ghi chú</button>
+            </details>
+          </div>
+          <div class="shelf-actions">
+            <label class="sr-only" for="st-<%= it.book_id %>">Trạng thái</label>
+            <select class="input status-select status-<%= it.status %>" id="st-<%= it.book_id %>">
+              <% Object.entries(h.SHELF_STATUS).forEach(function ([key, label]) { %><option value="<%= key %>" <%= it.status === key ? 'selected' : '' %>><%= label %></option><% }) %>
+            </select>
+            <button type="button" class="icon-btn danger remove-item" title="Bỏ khỏi tủ" aria-label="Bỏ <%= it.title %> khỏi tủ"><%- h.icon('trash') %></button>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</section>
+<%- include('partials/footer', { scripts: ['shelf.js'] }) %>
