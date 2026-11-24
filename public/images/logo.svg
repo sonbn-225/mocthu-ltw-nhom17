@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mộc Thư">
+  <rect width="64" height="64" rx="16" fill="#3E5C3A"/>
+  <path d="M14 18c7-2 13-1 18 3v27c-5-4-11-5-18-3z" fill="#F5EFE3"/>
+  <path d="M50 18c-7-2-13-1-18 3v27c5-4 11-5 18-3z" fill="#E8DCC2"/>
+  <path d="M32 21v27" stroke="#3E5C3A" stroke-width="1.6"/>
+  <path d="M41 12v17l-3.2-2.4L34.6 29V12z" fill="#C2643C"/>
+  <path d="M18 27c3-1 6-1 9 1M18 32c3-1 6-1 9 1M18 37c3-1 6-1 9 1" stroke="#B9A98A" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+</svg>

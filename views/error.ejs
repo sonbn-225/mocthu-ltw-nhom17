@@ -1,0 +1,11 @@
+<% if (typeof layout !== 'undefined' && layout === 'admin') { layout = null; } %>
+<%- include('partials/header') %>
+<section class="container section">
+  <div class="empty-state error-state">
+    <span class="error-code"><%= code %></span>
+    <h1><%= title %></h1>
+    <p><%= message %></p>
+    <a class="btn btn-primary" href="/"><%- h.icon('home') %>Về trang chủ</a>
+  </div>
+</section>
+<%- include('partials/footer') %>

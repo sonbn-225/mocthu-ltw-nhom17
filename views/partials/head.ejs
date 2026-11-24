@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="<%= csrfToken %>">
+  <meta name="description" content="Mộc Thư - nơi ghi lại những cuốn sách bạn đã đọc, đang đọc và muốn đọc, cùng review từ cộng đồng.">
+  <title><%= typeof title !== 'undefined' ? title + ' · Mộc Thư' : 'Mộc Thư' %></title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <% if (typeof layout !== 'undefined' && layout === 'admin') { %><link rel="stylesheet" href="/css/admin.css"><% } %>
+</head>

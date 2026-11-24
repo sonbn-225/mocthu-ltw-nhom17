@@ -1,0 +1,48 @@
+<%- include('partials/header') %>
+<section class="profile-hero">
+  <div class="container profile-inner">
+    <%- include('partials/avatar', { user: profile, size: 96 }) %>
+    <div>
+      <h1><%= profile.display_name %> <% if (profile.role === 'admin') { %><span class="badge badge-moss">Quản trị</span><% } %></h1>
+      <p class="muted">@<%= profile.username %> · tham gia <%= h.formatDate(profile.created_at) %></p>
+      <% if (profile.bio) { %><p class="profile-bio"><%= profile.bio %></p><% } %>
+    </div>
+    <ul class="profile-stats">
+      <li><strong><%= counts.read_count || 0 %></strong><span>đã đọc</span></li>
+      <li><strong><%= counts.reading_count || 0 %></strong><span>đang đọc</span></li>
+      <li><strong><%= Number(counts.pages_read).toLocaleString('vi-VN') %></strong><span>trang</span></li>
+      <li><strong><%= reviews.length %></strong><span>review</span></li>
+    </ul>
+  </div>
+</section>
+<section class="container section">
+  <div class="section-head"><h2>Kệ sách</h2></div>
+  <% if (shelf.length) { %>
+    <div class="mini-shelf wide">
+      <% shelf.forEach(function (b) { %>
+        <a class="mini-book" href="/sach/<%= b.id %>">
+          <img src="<%= h.coverOf(b) %>" alt="" loading="lazy">
+          <% if (b.status === 'reading') { %><span class="ribbon">Đang đọc</span><% } %>
+          <span><%= b.title %></span>
+        </a>
+      <% }) %>
+    </div>
+  <% } else { %><p class="muted">Chưa có sách nào trên kệ công khai.</p><% } %>
+</section>
+<section class="container section">
+  <div class="section-head"><h2>Review đã viết</h2></div>
+  <div class="review-feed">
+    <% reviews.forEach(function (r) { %>
+      <article class="feed-item">
+        <a href="/sach/<%= r.book_id %>" class="feed-cover"><img src="<%= h.coverOf(r) %>" alt="" loading="lazy"></a>
+        <div class="feed-body">
+          <h3><a href="/sach/<%= r.book_id %>"><%= r.book_title %></a></h3>
+          <%- h.stars(r.rating, 'stars-sm') %> <span class="muted"><%= h.formatDate(r.created_at) %></span>
+          <p class="feed-text"><% if (r.title) { %><strong><%= r.title %>.</strong> <% } %><%= r.has_spoiler ? 'Review có tiết lộ nội dung - mở trang sách để đọc.' : (r.content.length > 200 ? r.content.slice(0, 200) + '…' : r.content) %></p>
+        </div>
+      </article>
+    <% }) %>
+    <% if (!reviews.length) { %><p class="muted">Chưa có review nào.</p><% } %>
+  </div>
+</section>
+<%- include('partials/footer') %>

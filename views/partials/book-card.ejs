@@ -1,0 +1,15 @@
+<article class="book-card">
+  <a class="book-card-cover" href="/sach/<%= book.id %>" tabindex="-1" aria-hidden="true">
+    <img src="<%= h.coverOf(book) %>" alt="" loading="lazy" width="200" height="300">
+  </a>
+  <div class="book-card-body">
+    <% if (book.genre_name) { %><a class="chip chip-sm" href="/sach?genre=<%= book.genre_slug %>"><%= book.genre_name %></a><% } %>
+    <h3 class="book-card-title"><a href="/sach/<%= book.id %>"><%= book.title %></a></h3>
+    <p class="book-card-author"><%= book.authors || 'Chưa rõ tác giả' %></p>
+    <div class="book-card-rating">
+      <% if (book.review_count > 0) { %>
+        <%- h.stars(book.avg_rating, 'stars-sm') %><span class="rating-num"><%= h.fmtRating(book.avg_rating) %></span><span class="muted">(<%= book.review_count %>)</span>
+      <% } else { %><span class="muted">Chưa có review</span><% } %>
+    </div>
+  </div>
+</article>

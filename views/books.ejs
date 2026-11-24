@@ -1,0 +1,52 @@
+<%- include('partials/header') %>
+<section class="container section">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><%- h.icon('book') %> Kho sách chung</p>
+      <h1><%= activeGenre ? activeGenre.name : (filters.q ? 'Kết quả cho “' + filters.q + '”' : 'Tất cả sách') %></h1>
+      <p class="muted"><%= pager.total %> cuốn<%= activeGenre && activeGenre.description ? ' · ' + activeGenre.description : '' %></p>
+    </div>
+    <a class="btn btn-ghost" href="/dong-gop"><%- h.icon('plus') %>Đóng góp sách</a>
+  </div>
+
+  <form class="filter-bar" method="get" action="/sach" id="filter-form">
+    <div class="filter-search">
+      <%- h.icon('search') %>
+      <input type="search" name="q" value="<%= filters.q %>" placeholder="Tên sách, tác giả, ISBN…" aria-label="Từ khóa">
+    </div>
+    <label class="filter-select">
+      <span class="sr-only">Thể loại</span>
+      <select name="genre" class="input" data-autosubmit>
+        <option value="">Mọi thể loại</option>
+        <% genres.forEach(function (g) { %><option value="<%= g.slug %>" <%= filters.genre === g.slug ? 'selected' : '' %>><%= g.name %> (<%= g.book_count %>)</option><% }) %>
+      </select>
+    </label>
+    <label class="filter-select">
+      <span class="sr-only">Sắp xếp</span>
+      <select name="sort" class="input" data-autosubmit>
+        <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Mới thêm</option>
+        <option value="rating" <%= filters.sort === 'rating' ? 'selected' : '' %>>Điểm cao</option>
+        <option value="popular" <%= filters.sort === 'popular' ? 'selected' : '' %>>Nhiều review</option>
+        <option value="title" <%= filters.sort === 'title' ? 'selected' : '' %>>Tên A → Z</option>
+        <option value="year" <%= filters.sort === 'year' ? 'selected' : '' %>>Năm phát hành</option>
+      </select>
+    </label>
+    <button class="btn btn-primary" type="submit">Lọc</button>
+    <% if (filters.q || filters.genre || filters.sort !== 'newest') { %><a class="btn btn-link" href="/sach">Xóa lọc</a><% } %>
+  </form>
+
+  <% if (items.length) { %>
+    <div class="book-grid">
+      <% items.forEach(function (book) { %><%- include('partials/book-card', { book }) %><% }) %>
+    </div>
+    <%- include('partials/pagination', { base: '/sach', query: filters }) %>
+  <% } else { %>
+    <div class="empty-state">
+      <%- h.icon('search', 'ic-lg') %>
+      <h2>Chưa tìm thấy cuốn nào</h2>
+      <p>Thử từ khóa khác, hoặc đóng góp cuốn sách này để mọi người cùng biết.</p>
+      <a class="btn btn-primary" href="/dong-gop">Đóng góp sách</a>
+    </div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

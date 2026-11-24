@@ -1,0 +1,47 @@
+<%- include('head') %>
+<body>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Mộc Thư - trang chủ">
+      <img src="/images/logo.svg" alt="" width="38" height="38">
+      <span class="brand-text"><span class="brand-name">Mộc Thư</span><span class="brand-tag">góc review sách</span></span>
+    </a>
+
+    <form class="header-search" action="/sach" method="get" role="search" autocomplete="off">
+      <%- h.icon('search') %>
+      <input type="search" name="q" id="global-search" placeholder="Tìm tên sách, tác giả…" value="<%= currentPath === '/sach' ? (query.q || '') : '' %>" aria-label="Tìm sách" aria-controls="search-suggest" aria-autocomplete="list">
+      <div class="search-suggest" id="search-suggest" role="listbox" hidden></div>
+    </form>
+
+    <button class="nav-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="main-nav"><%- h.icon('menu') %></button>
+
+    <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
+      <a href="/sach" class="<%= currentPath.startsWith('/sach') ? 'active' : '' %>"><%- h.icon('book') %>Kho sách</a>
+      <a href="/tu-sach" class="<%= currentPath === '/tu-sach' ? 'active' : '' %>"><%- h.icon('shelf') %>Tủ sách</a>
+      <a href="/dong-gop" class="<%= currentPath === '/dong-gop' ? 'active' : '' %>"><%- h.icon('plus') %>Đóng góp</a>
+      <% if (currentUser) { %>
+        <% if (currentUser.role === 'admin') { %><a href="/admin" class="nav-admin"><%- h.icon('chart') %>Quản trị</a><% } %>
+        <div class="user-menu">
+          <button type="button" class="user-menu-btn" aria-haspopup="true" aria-expanded="false">
+            <%- include('avatar', { user: currentUser, size: 34 }) %>
+            <span class="user-menu-name"><%= currentUser.display_name %></span>
+          </button>
+          <div class="user-menu-list" role="menu">
+            <a role="menuitem" href="/u/<%= currentUser.username %>"><%- h.icon('user') %>Trang của tôi</a>
+            <a role="menuitem" href="/tai-khoan"><%- h.icon('edit') %>Tài khoản</a>
+            <form action="/dang-xuat" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button role="menuitem" type="submit"><%- h.icon('logout') %>Đăng xuất</button>
+            </form>
+          </div>
+        </div>
+      <% } else { %>
+        <a href="/dang-nhap" class="btn btn-ghost btn-sm">Đăng nhập</a>
+        <a href="/dang-ky" class="btn btn-primary btn-sm">Đăng ký</a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+<div class="container flash-wrap"><%- include('flash') %></div>
+<main id="main">
