@@ -450,3 +450,52 @@ select.input-xs { padding-right: 28px; background-position: right 9px center; }
 .footer-links a:hover { color: var(--honey); }
 .footer-note { margin: 0; font-size: .8rem; opacity: .7; }
 
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .detail-grid { grid-template-columns: 240px 1fr; gap: 30px; }
+  .review-layout { grid-template-columns: 1fr; }
+  .review-aside { position: static; }
+}
+@media (max-width: 860px) {
+  .header-inner { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 10px; gap: 10px; }
+  .nav-toggle { display: inline-flex; }
+  .header-search { order: 3; max-width: none; flex-basis: 100%; }
+  .main-nav { display: none; order: 4; flex-basis: 100%; flex-direction: column; align-items: stretch; padding: 6px 0 10px; }
+  .main-nav.open { display: flex; }
+  .main-nav > a.active::after { display: none; }
+  .main-nav > a.active { background: var(--moss-100); }
+  .user-menu { margin: 6px 0 0; }
+  .user-menu-btn { width: 100%; }
+  .user-menu-list { position: static; display: block; box-shadow: none; border: 0; padding: 4px 0 0; background: transparent; }
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-shelf { height: 250px; order: -1; }
+  .hero-book { width: 96px; height: 144px; }
+  .hero-book.hb-1, .hero-book.hb-3 { width: 104px; height: 156px; }
+  .hero-book.hb-2 { width: 118px; height: 177px; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .detail-side { flex-direction: row; flex-wrap: wrap; }
+  .detail-cover { width: 180px; }
+  .shelf-box { flex: 1 1 260px; }
+  .reader-counts { flex-basis: 100%; }
+  .auth-card { grid-template-columns: 1fr; }
+  .auth-art { padding: 26px 28px; }
+  .auth-quote { font-size: 1.2rem; }
+  .book-form-grid, .account-grid { grid-template-columns: 1fr; }
+  .cover-picker, .avatar-picker { align-items: center; }
+  .profile-stats { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  body { font-size: 15px; }
+  .container { padding: 0 16px; }
+  .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
+  .form-fields { grid-template-columns: 1fr; }
+  .shelf-item { grid-template-columns: 60px 1fr; }
+  .shelf-cover img { width: 60px; height: 90px; }
+  .shelf-actions { grid-column: 1 / -1; justify-content: space-between; }
+  .status-select { flex: 1; }
+  .hero-stats { gap: 22px; }
+  .cta-card { flex-direction: column; align-items: flex-start; padding: 24px; }
+  .auth-form { padding: 28px 22px; }
+  .mini-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .review-feed { grid-template-columns: 1fr; }
+}
