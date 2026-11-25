@@ -1,0 +1,38 @@
+<%- include('../partials/admin-start') %>
+<div class="toolbar">
+  <form class="toolbar-filters" method="get" action="/admin/nguoi-dung">
+    <div class="filter-search"><%- h.icon('search') %><input type="search" name="q" value="<%= q %>" placeholder="Tên, username, email…" aria-label="Tìm người dùng"></div>
+    <button class="btn btn-ghost" type="submit">Tìm</button>
+  </form>
+</div>
+<div class="panel panel-flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Thành viên</th><th>Email</th><th>Tủ sách</th><th>Review</th><th>Tham gia</th><th>Quyền</th><th>Trạng thái</th></tr></thead>
+      <tbody>
+        <% users.forEach(function (u) { const self = u.id === currentUser.id; %>
+          <tr data-row>
+            <td class="user-cell"><%- include('../partials/avatar', { user: u, size: 32 }) %><div><a href="/u/<%= u.username %>" class="strong"><%= u.display_name %></a><div class="muted small">@<%= u.username %></div></div></td>
+            <td><%= u.email %></td>
+            <td><%= u.shelf_count %></td>
+            <td><%= u.review_count %></td>
+            <td><%= h.formatDate(u.created_at) %></td>
+            <td>
+              <select class="input input-xs" data-user-role="<%= u.id %>" <%= self ? 'disabled' : '' %> aria-label="Quyền của <%= u.username %>">
+                <option value="user" <%= u.role === 'user' ? 'selected' : '' %>>Thành viên</option>
+                <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>Quản trị</option>
+              </select>
+            </td>
+            <td>
+              <label class="switch" title="<%= self ? 'Không thể tự khóa' : 'Khóa / mở khóa' %>">
+                <input type="checkbox" data-user-lock="<%= u.id %>" <%= u.is_locked ? '' : 'checked' %> <%= self ? 'disabled' : '' %>>
+                <span class="switch-track"></span><span class="switch-text"><%= u.is_locked ? 'Đã khóa' : 'Hoạt động' %></span>
+              </label>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/admin-end') %>

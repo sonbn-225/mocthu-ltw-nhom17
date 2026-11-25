@@ -1,0 +1,38 @@
+<%- include('../partials/admin-start') %>
+<div class="toolbar">
+  <form class="toolbar-filters" method="get" action="/admin/review">
+    <div class="filter-search"><%- h.icon('search') %><input type="search" name="q" value="<%= filters.q %>" placeholder="Nội dung, tên sách, người viết…" aria-label="Tìm review"></div>
+    <select name="status" class="input" data-autosubmit aria-label="Trạng thái">
+      <option value="">Mọi trạng thái</option>
+      <option value="visible" <%= filters.status === 'visible' ? 'selected' : '' %>>Đang hiện</option>
+      <option value="hidden" <%= filters.status === 'hidden' ? 'selected' : '' %>>Đã ẩn</option>
+    </select>
+    <button class="btn btn-ghost" type="submit">Lọc</button>
+  </form>
+</div>
+<div class="panel panel-flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Người viết</th><th>Sách</th><th>Điểm</th><th>Nội dung</th><th>Ngày</th><th>Trạng thái</th><th class="th-actions">Thao tác</th></tr></thead>
+      <tbody>
+        <% items.forEach(function (r) { %>
+          <tr data-row class="<%= r.status === 'hidden' ? 'row-muted' : '' %>">
+            <td><a href="/u/<%= r.username %>"><%= r.display_name %></a></td>
+            <td><a href="/sach/<%= r.book_id %>#review-<%= r.id %>"><%= r.book_title %></a></td>
+            <td><%= r.rating %>★</td>
+            <td class="td-text"><% if (r.title) { %><strong><%= r.title %></strong> - <% } %><%= r.content.length > 120 ? r.content.slice(0, 120) + '…' : r.content %></td>
+            <td><%= h.formatDate(r.created_at) %></td>
+            <td><span class="badge <%= r.status === 'hidden' ? 'badge-rejected' : 'badge-approved' %>" data-status-badge><%= r.status === 'hidden' ? 'Đã ẩn' : 'Đang hiện' %></span></td>
+            <td class="td-actions">
+              <button class="btn btn-sm btn-ghost" data-toggle-review="<%= r.id %>" data-status="<%= r.status %>"><%- h.icon(r.status === 'hidden' ? 'eye' : 'eye-off') %><span><%= r.status === 'hidden' ? 'Hiện' : 'Ẩn' %></span></button>
+              <button class="btn btn-sm btn-danger" data-delete-review="<%= r.id %>"><%- h.icon('trash') %>Xóa</button>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (!items.length) { %><tr><td colspan="7" class="empty-cell">Không có review phù hợp.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/pagination', { base: '/admin/review', query: filters }) %>
+<%- include('../partials/admin-end') %>

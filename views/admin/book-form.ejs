@@ -1,0 +1,20 @@
+<%- include('../partials/admin-start', { scripts: ['validate.js'] }) %>
+<a class="back-link" href="/admin/sach"><%- h.icon('arrow-left') %>Danh sách sách</a>
+<form class="panel form-card" action="<%= book ? '/admin/sach/' + book.id + '/sua' : '/admin/sach/them' %>" method="post" enctype="multipart/form-data" data-validate="book" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <%- include('../partials/book-fields') %>
+  <div class="form-fields">
+    <div class="field">
+      <label class="form-label" for="status">Trạng thái</label>
+      <select class="input" id="status" name="status">
+        <% Object.entries(h.BOOK_STATUS).forEach(function ([k, label]) { %><option value="<%= k %>" <%= (values.status || 'approved') === k ? 'selected' : '' %>><%= label %></option><% }) %>
+      </select>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit" name="after" value="list"><%- h.icon('check') %><%= book ? 'Lưu thay đổi' : 'Thêm sách' %></button>
+    <button class="btn btn-ghost" type="submit" name="after" value="view">Lưu và xem trang sách</button>
+    <a class="btn btn-link" href="/admin/sach">Hủy</a>
+  </div>
+</form>
+<%- include('../partials/admin-end', { scripts: ['validate.js'] }) %>

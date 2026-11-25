@@ -1,0 +1,37 @@
+<%- include('../partials/admin-start') %>
+<div class="admin-grid-2 grid-form-left">
+  <form class="panel form-card" method="post" action="/admin/the-loai" data-validate="genre" novalidate>
+    <h2 class="h-small"><%= editing ? 'Sửa thể loại' : 'Thêm thể loại' %></h2>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% if (editing) { %><input type="hidden" name="id" value="<%= editing.id %>"><% } %>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <div class="field"><label class="form-label" for="g-name">Tên thể loại <span class="req">*</span></label><input class="input" id="g-name" name="name" required minlength="2" maxlength="80" value="<%= values.name || '' %>"><p class="field-error" id="err-name" hidden></p></div>
+    <div class="field"><label class="form-label" for="g-desc">Mô tả</label><input class="input" id="g-desc" name="description" maxlength="255" value="<%= values.description || '' %>"></div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit"><%= editing ? 'Lưu' : 'Thêm' %></button>
+      <% if (editing) { %><a class="btn btn-link" href="/admin/the-loai">Hủy</a><% } %>
+    </div>
+  </form>
+  <section class="panel panel-flush">
+    <table class="table">
+      <thead><tr><th>Tên</th><th>Slug</th><th>Số sách</th><th class="th-actions">Thao tác</th></tr></thead>
+      <tbody>
+        <% genres.forEach(function (g) { %>
+          <tr>
+            <td><strong><%= g.name %></strong><div class="muted small"><%= g.description || '' %></div></td>
+            <td><code><%= g.slug %></code></td>
+            <td><%= g.book_count %></td>
+            <td class="td-actions">
+              <a class="btn btn-sm btn-warn" href="/admin/the-loai?sua=<%= g.id %>"><%- h.icon('edit') %>Sửa</a>
+              <form method="post" action="/admin/the-loai/<%= g.id %>/xoa" data-confirm="Xóa thể loại “<%= g.name %>”? Các sách thuộc thể loại này sẽ chuyển về “chưa phân loại”.">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-sm btn-danger" type="submit"><%- h.icon('trash') %>Xóa</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</div>
+<%- include('../partials/admin-end', { scripts: ['validate.js'] }) %>
