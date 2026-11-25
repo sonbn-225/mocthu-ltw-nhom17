@@ -1,0 +1,34 @@
+<%- include('head', { layout: 'admin' }) %>
+<body class="admin-body">
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="admin-sidebar">
+    <a class="brand brand-light" href="/admin">
+      <img src="/images/logo.svg" alt="" width="34" height="34">
+      <span class="brand-text"><span class="brand-name">Mộc Thư</span><span class="brand-tag">quản trị</span></span>
+    </a>
+    <nav class="admin-nav" aria-label="Menu quản trị">
+      <a href="/admin" class="<%= currentPath === '/admin' ? 'active' : '' %>"><%- h.icon('chart') %>Tổng quan</a>
+      <a href="/admin/sach" class="<%= currentPath.startsWith('/admin/sach') ? 'active' : '' %>"><%- h.icon('book') %>Quản lý sách</a>
+      <a href="/admin/the-loai" class="<%= currentPath.startsWith('/admin/the-loai') ? 'active' : '' %>"><%- h.icon('tag') %>Thể loại</a>
+      <a href="/admin/review" class="<%= currentPath.startsWith('/admin/review') ? 'active' : '' %>"><%- h.icon('message') %>Review</a>
+      <a href="/admin/nguoi-dung" class="<%= currentPath.startsWith('/admin/nguoi-dung') ? 'active' : '' %>"><%- h.icon('users') %>Người dùng</a>
+    </nav>
+    <div class="admin-nav admin-nav-bottom">
+      <a href="/"><%- h.icon('home') %>Về trang người dùng</a>
+      <form action="/dang-xuat" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit"><%- h.icon('logout') %>Đăng xuất</button>
+      </form>
+    </div>
+  </aside>
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <button class="nav-toggle admin-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="admin-sidebar"><%- h.icon('menu') %></button>
+      <h1 class="admin-title"><%= title %></h1>
+      <div class="admin-user">
+        <%- include('avatar', { user: currentUser, size: 32 }) %>
+        <span><%= currentUser.display_name %></span>
+      </div>
+    </header>
+    <div class="admin-content">
+      <%- include('flash') %>

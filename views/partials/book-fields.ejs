@@ -1,0 +1,75 @@
+<%# Các trường nhập liệu sách - dùng chung cho form Đóng góp (thành viên) và form Thêm/Sửa (quản trị) %>
+<% const v = values || {}; const currentCover = locals.book && book.cover_image; %>
+<div class="form-grid book-form-grid">
+  <div class="cover-picker">
+    <label class="form-label" for="cover">Ảnh bìa</label>
+    <div class="cover-preview" id="cover-preview">
+      <img src="<%= currentCover || '/images/default-cover.svg' %>" alt="Xem trước ảnh bìa" id="cover-preview-img">
+    </div>
+    <label class="btn btn-ghost btn-sm file-btn">
+      <%- h.icon('upload') %><span>Chọn ảnh…</span>
+      <input type="file" id="cover" name="cover" accept="image/png,image/jpeg,image/webp" data-preview="cover-preview-img">
+    </label>
+    <p class="hint">JPG, PNG hoặc WEBP, tối đa 2MB. Tỉ lệ đẹp nhất 2:3.</p>
+    <%- include('field-error', { name: 'cover' }) %>
+    <% if (currentCover) { %>
+      <label class="check"><input type="checkbox" name="remove_cover" value="1"> Gỡ ảnh bìa hiện tại</label>
+    <% } %>
+  </div>
+
+  <div class="form-fields">
+    <div class="field field-wide">
+      <label class="form-label" for="title">Tên sách <span class="req">*</span></label>
+      <input class="input" id="title" name="title" maxlength="200" required minlength="2" value="<%= v.title || '' %>" placeholder="VD: Mắt biếc">
+      <%- include('field-error', { name: 'title' }) %>
+    </div>
+    <div class="field field-wide">
+      <label class="form-label" for="original_title">Tên nguyên tác</label>
+      <input class="input" id="original_title" name="original_title" maxlength="200" value="<%= v.original_title || '' %>" placeholder="Với sách dịch, VD: Le Petit Prince">
+    </div>
+    <div class="field field-wide">
+      <label class="form-label" for="authors">Tác giả <span class="req">*</span></label>
+      <input class="input" id="authors" name="authors" maxlength="400" required value="<%= v.authors || '' %>" placeholder="Nhiều tác giả cách nhau bằng dấu phẩy" list="author-list">
+      <datalist id="author-list"><% (authors || []).forEach(function (a) { %><option value="<%= a %>"><% }) %></datalist>
+      <%- include('field-error', { name: 'authors' }) %>
+    </div>
+    <div class="field">
+      <label class="form-label" for="genre_id">Thể loại <span class="req">*</span></label>
+      <select class="input" id="genre_id" name="genre_id" required>
+        <option value="">— Chọn thể loại —</option>
+        <% genres.forEach(function (g) { %>
+          <option value="<%= g.id %>" <%= String(v.genre_id) === String(g.id) ? 'selected' : '' %>><%= g.name %></option>
+        <% }) %>
+      </select>
+      <%- include('field-error', { name: 'genre_id' }) %>
+    </div>
+    <div class="field">
+      <label class="form-label" for="publisher">Nhà xuất bản</label>
+      <input class="input" id="publisher" name="publisher" maxlength="120" value="<%= v.publisher || '' %>" list="publisher-list" placeholder="VD: NXB Trẻ">
+      <datalist id="publisher-list"><% publishers.forEach(function (p) { %><option value="<%= p %>"><% }) %></datalist>
+    </div>
+    <div class="field">
+      <label class="form-label" for="publish_year">Năm phát hành</label>
+      <input class="input" type="number" id="publish_year" name="publish_year" min="1000" max="<%= new Date().getFullYear() %>" value="<%= v.publish_year || '' %>">
+      <%- include('field-error', { name: 'publish_year' }) %>
+    </div>
+    <div class="field">
+      <label class="form-label" for="pages">Số trang</label>
+      <input class="input" type="number" id="pages" name="pages" min="1" max="10000" value="<%= v.pages || '' %>">
+      <%- include('field-error', { name: 'pages' }) %>
+    </div>
+    <div class="field">
+      <label class="form-label" for="isbn">ISBN</label>
+      <input class="input" id="isbn" name="isbn" maxlength="17" value="<%= v.isbn || '' %>" placeholder="10 hoặc 13 số" inputmode="numeric">
+      <%- include('field-error', { name: 'isbn' }) %>
+    </div>
+    <div class="field">
+      <label class="form-label" for="language">Ngôn ngữ</label>
+      <input class="input" id="language" name="language" maxlength="40" value="<%= v.language || 'Tiếng Việt' %>">
+    </div>
+    <div class="field field-wide">
+      <label class="form-label" for="description">Giới thiệu</label>
+      <textarea class="input" id="description" name="description" rows="5" maxlength="5000" placeholder="Vài dòng giới thiệu nội dung (không tiết lộ kết truyện)"><%= v.description || '' %></textarea>
+    </div>
+  </div>
+</div>
