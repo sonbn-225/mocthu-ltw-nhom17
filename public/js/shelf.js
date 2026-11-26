@@ -1,7 +1,7 @@
 /* Trang Tủ sách: đổi trạng thái, cập nhật trang đang đọc, ghi chú, bỏ sách (Fetch API) */
 (function () {
   'use strict';
-  const { api, toast } = window.MocThu;
+  const { api, toast, debounce } = window.MocThu;
 
   document.querySelectorAll('.shelf-item').forEach((row) => {
     const bookId = row.dataset.bookId;
@@ -27,7 +27,7 @@
       } catch (e) { toast(e.message, 'error'); }
     });
 
-    const savePage = async () => {
+    const savePage = debounce(async () => {
       const page = Number(pageInput.value);
       if (!Number.isInteger(page) || page < 0 || (pages && page > pages)) {
         pageInput.classList.add('invalid');
@@ -41,7 +41,7 @@
         applyItem(data.item);
         toast(status === 'read' ? 'Đã đọc xong - chuyển sang “Đã đọc”.' : `Đã lưu: trang ${page}.`);
       } catch (e) { toast(e.message, 'error'); }
-    };
+    }, 600);
     pageInput.addEventListener('input', savePage);
 
     row.querySelector('.save-note').addEventListener('click', async () => {

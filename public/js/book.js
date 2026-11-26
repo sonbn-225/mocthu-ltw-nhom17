@@ -113,5 +113,21 @@
     });
   }
 
+  // ----- Nút "Hữu ích" -----
+  document.querySelectorAll('.like-btn').forEach((btn) => btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    try {
+      const data = await api('/api/reviews/' + btn.dataset.reviewId + '/like', { method: 'POST' });
+      btn.classList.toggle('liked', data.liked);
+      btn.setAttribute('aria-pressed', String(data.liked));
+      btn.querySelector('.like-count').textContent = data.likes;
+    } catch (e) { toast(e.message, 'error'); }
+    btn.disabled = false;
+  }));
 
+  // ----- Mở review có spoiler -----
+  document.querySelectorAll('.spoiler-reveal').forEach((btn) => btn.addEventListener('click', () => {
+    btn.parentElement.classList.remove('is-spoiler');
+    btn.remove();
+  }));
 })();
