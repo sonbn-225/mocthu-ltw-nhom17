@@ -1,0 +1,53 @@
+<%- include('../partials/admin-start') %>
+<div class="toolbar">
+  <form class="toolbar-filters" method="get" action="/admin/sach">
+    <div class="filter-search"><%- h.icon('search') %><input type="search" name="q" value="<%= filters.q %>" placeholder="Tìm tên, tác giả, ISBN…" aria-label="Tìm sách"></div>
+    <select name="genre" class="input" data-autosubmit aria-label="Thể loại">
+      <option value="">Mọi thể loại</option>
+      <% genres.forEach(function (g) { %><option value="<%= g.slug %>" <%= filters.genre === g.slug ? 'selected' : '' %>><%= g.name %></option><% }) %>
+    </select>
+    <input type="hidden" name="status" value="<%= filters.status %>">
+    <button class="btn btn-ghost" type="submit">Lọc</button>
+  </form>
+  <a class="btn btn-success" href="/admin/sach/them"><%- h.icon('plus') %>Thêm sách mới</a>
+</div>
+
+<nav class="tabs tabs-compact" aria-label="Lọc trạng thái">
+  <a href="<%= h.buildQuery('/admin/sach', filters, { status: '', page: 1 }) %>" class="<%= !filters.status ? 'active' : '' %>">Tất cả <span><%= counts.all_count %></span></a>
+  <a href="<%= h.buildQuery('/admin/sach', filters, { status: 'pending', page: 1 }) %>" class="<%= filters.status === 'pending' ? 'active' : '' %>">Chờ duyệt <span><%= counts.pending || 0 %></span></a>
+  <a href="<%= h.buildQuery('/admin/sach', filters, { status: 'approved', page: 1 }) %>" class="<%= filters.status === 'approved' ? 'active' : '' %>">Đã duyệt <span><%= counts.approved || 0 %></span></a>
+  <a href="<%= h.buildQuery('/admin/sach', filters, { status: 'rejected', page: 1 }) %>" class="<%= filters.status === 'rejected' ? 'active' : '' %>">Từ chối <span><%= counts.rejected || 0 %></span></a>
+</nav>
+
+<div class="panel panel-flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Bìa</th><th>Tên sách</th><th>Tác giả</th><th>Thể loại</th><th>Năm</th><th>Review</th><th>Trạng thái</th><th class="th-actions">Thao tác</th></tr></thead>
+      <tbody>
+        <% items.forEach(function (b) { %>
+          <tr data-row>
+            <td><img class="table-cover" src="<%= h.coverOf(b) %>" alt="" width="36" height="54" loading="lazy"></td>
+            <td><a href="/sach/<%= b.id %>" class="strong"><%= b.title %></a><% if (b.isbn) { %><div class="muted small">ISBN <%= b.isbn %></div><% } %></td>
+            <td><%= b.authors %></td>
+            <td><%= b.genre_name || '—' %></td>
+            <td><%= b.publish_year || '—' %></td>
+            <td class="nowrap"><%= b.review_count %><% if (b.review_count) { %> · <%= h.fmtRating(b.avg_rating) %>★<% } %></td>
+            <td>
+              <select class="input input-xs status-pill status-<%= b.status %>" data-book-select="<%= b.id %>" aria-label="Trạng thái <%= b.title %>">
+                <% Object.entries(h.BOOK_STATUS).forEach(function ([k, label]) { %><option value="<%= k %>" <%= b.status === k ? 'selected' : '' %>><%= label %></option><% }) %>
+              </select>
+            </td>
+            <td class="td-actions">
+              <a class="btn btn-sm btn-warn" href="/admin/sach/<%= b.id %>/sua"><%- h.icon('edit') %>Sửa</a>
+              <button class="btn btn-sm btn-danger" data-delete-book="<%= b.id %>" data-title="<%= b.title %>"><%- h.icon('trash') %>Xóa</button>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (!items.length) { %><tr><td colspan="8" class="empty-cell">Không có sách phù hợp.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="muted small">Hiển thị <%= items.length %> / <%= pager.total %> sách</p>
+<%- include('../partials/pagination', { base: '/admin/sach', query: filters }) %>
+<%- include('../partials/admin-end') %>

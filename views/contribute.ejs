@@ -1,0 +1,39 @@
+<%- include('partials/header') %>
+<section class="container section narrow">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><%- h.icon('plus') %> Đóng góp kho sách</p>
+      <h1>Thêm một cuốn sách mới</h1>
+      <p class="muted">Sách bạn gửi sẽ được quản trị viên kiểm tra trước khi hiển thị công khai. Hãy <a href="/sach">tìm trước</a> để tránh trùng.</p>
+    </div>
+  </div>
+  <form class="card form-card" action="/dong-gop" method="post" enctype="multipart/form-data" data-validate="book" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <%- include('partials/book-fields', { book: null }) %>
+    <label class="check"><input type="checkbox" name="add_to_shelf" value="1" <%= values.add_to_shelf || !Object.keys(values).length ? 'checked' : '' %>> Thêm vào tủ sách của tôi (Muốn đọc)</label>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit"><%- h.icon('upload') %>Gửi đóng góp</button>
+      <a class="btn btn-link" href="/sach">Hủy</a>
+    </div>
+  </form>
+
+  <% if (mine.length) { %>
+    <h2 class="h-section">Sách bạn đã đóng góp</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Sách</th><th>Tác giả</th><th>Ngày gửi</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <% mine.forEach(function (b) { %>
+            <tr>
+              <td><a href="/sach/<%= b.id %>"><%= b.title %></a></td>
+              <td><%= b.authors %></td>
+              <td><%= h.formatDate(b.created_at) %></td>
+              <td><span class="badge badge-<%= b.status %>"><%= h.BOOK_STATUS[b.status] %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+<%- include('partials/footer', { scripts: ['validate.js'] }) %>
