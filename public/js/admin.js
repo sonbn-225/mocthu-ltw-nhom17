@@ -2,8 +2,19 @@
 (function () {
   'use strict';
   const { api, toast } = window.MocThu;
-  function confirmAction(message) {
-    return Promise.resolve(window.confirm(message));
+  const dialog = document.getElementById('confirm-dialog');
+
+  // Hộp thoại xác nhận (dùng <dialog>; trình duyệt cũ thì dùng confirm())
+  function confirmAction(message, { title = 'Xác nhận xóa', okText = 'Xóa' } = {}) {
+    if (!dialog || typeof dialog.showModal !== 'function') return Promise.resolve(window.confirm(message));
+    dialog.querySelector('#confirm-title').textContent = title;
+    dialog.querySelector('#confirm-message').textContent = message;
+    dialog.querySelector('#confirm-ok').textContent = okText;
+    dialog.returnValue = '';
+    dialog.showModal();
+    return new Promise((resolve) => {
+      dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true });
+    });
   }
 
   function removeRow(el) {

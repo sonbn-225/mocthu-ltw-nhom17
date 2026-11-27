@@ -35,6 +35,7 @@
       ['genre_id', (v) => (v ? '' : 'Hãy chọn thể loại.')],
       ['publish_year', (v) => (!v || (Number(v) >= 1000 && Number(v) <= thisYear) ? '' : `Năm phát hành từ 1000 đến ${thisYear}.`)],
       ['pages', (v) => (!v || (Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 10000) ? '' : 'Số trang từ 1 đến 10000.')],
+      ['isbn', (v) => { const s = v.replace(/[\s-]/g, ''); return !s || /^(\d{9}[\dXx]|\d{13})$/.test(s) ? '' : 'ISBN gồm 10 hoặc 13 chữ số.'; }],
     ],
   };
 
@@ -71,6 +72,9 @@
         e.preventDefault();
         bad.focus();
         window.MocThu?.toast('Vui lòng kiểm tra lại các ô được đánh dấu.', 'error');
+      } else {
+        const btn = form.querySelector('button[type=submit]');
+        if (btn) setTimeout(() => { btn.disabled = true; }, 0); // chống bấm gửi 2 lần
       }
     });
     // Kiểm tra lại ngay khi người dùng rời khỏi ô
