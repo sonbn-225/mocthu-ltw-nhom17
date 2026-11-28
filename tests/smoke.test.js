@@ -106,3 +106,98 @@ test('đăng ký -> tủ sách -> review -> bình chọn', async () => {
   assert.equal(r.data.liked, false);
   assert.equal((await c.req('/api/shelf/9', { method: 'DELETE' })).status, 200);
 });
+
+test('đóng góp sách có ảnh bìa -> chờ duyệt -> admin duyệt và xóa', async () => {
+  const member = client();
+  await member.login('thangnv', '123456');
+  await member.req('/dong-gop');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  const fd = new FormData();
+  fd.append('title', 'Sách test ' + uniq);
+  fd.append('authors', 'Tác Giả Thử, Người Thứ Hai');
+  fd.append('genre_id', '1');
+  fd.append('publisher', 'NXB Thử ' + uniq);
+  fd.append('pages', '123');
+  fd.append('cover', new Blob([png], { type: 'image/png' }), 'cover.png');
+  const r = await member.req('/dong-gop', { method: 'POST', multipart: fd });
+  assert.equal(r.status, 302);
+  const id = Number(r.location.split('/').pop());
+  assert.ok(id > 0);
+  assert.equal((await client().req('/sach/' + id)).status, 404, 'khách chưa thấy sách chờ duyệt');
+
+  const admin = client();
+  await admin.login('admin', 'admin123');
+  let a = await admin.req(`/api/admin/books/${id}/status`, { method: 'PATCH', json: { status: 'approved' } });
+  assert.equal(a.status, 200);
+  const page = await client().req('/sach/' + id);
+  assert.equal(page.status, 200);
+  assert.match(page.text, /Người Thứ Hai/);
+  assert.match(page.text, /\/uploads\/covers\/u-/);
+  a = await admin.req('/api/admin/books/' + id, { method: 'DELETE' });
+  assert.equal(a.status, 200);
+});
+
+test('admin: thêm/sửa sách, thể loại, khóa tài khoản', async () => {
+  const admin = client();
+  await admin.login('admin', 'admin123');
+  await admin.req('/admin/sach/them');
+  let fd = new FormData();
+  fd.append('title', '');
+  fd.append('authors', '');
+  let r = await admin.req('/admin/sach/them', { method: 'POST', multipart: fd });
+  assert.equal(r.status, 400, 'validate server');
+  fd = new FormData();
+  Object.entries({ title: 'Admin thêm ' + uniq, authors: 'Tô Hoài', genre_id: '3', isbn: '978-0-00-000000-2', status: 'approved' }).forEach(([k, v]) => fd.append(k, v));
+  r = await admin.req('/admin/sach/them', { method: 'POST', multipart: fd });
+  assert.equal(r.status, 302);
+  const list = await admin.req('/admin/sach?q=' + encodeURIComponent('Admin thêm ' + uniq));
+  const id = Number(list.text.match(/\/admin\/sach\/(\d+)\/sua/)[1]);
+  fd = new FormData();
+  Object.entries({ title: 'Đã sửa ' + uniq, authors: 'Tô Hoài', genre_id: '3', status: 'approved' }).forEach(([k, v]) => fd.append(k, v));
+  r = await admin.req(`/admin/sach/${id}/sua`, { method: 'POST', multipart: fd });
+  assert.equal(r.status, 302);
+  assert.match((await admin.req('/sach/' + id)).text, /Đã sửa/);
+  await admin.req('/api/admin/books/' + id, { method: 'DELETE' });
+
+  await admin.req('/admin/the-loai');
+  r = await admin.req('/admin/the-loai', { method: 'POST', form: { name: 'Thể loại ' + uniq } });
+  assert.equal(r.status, 302);
+
+  r = await admin.req('/api/admin/users/5', { method: 'PATCH', json: { is_locked: true } });
+  assert.equal(r.status, 200);
+  const locked = client();
+  const lr = await locked.login('binhnd', '123456');
+  assert.equal(lr.status, 400);
+  await admin.req('/api/admin/users/5', { method: 'PATCH', json: { is_locked: false } });
+  r = await admin.req('/api/admin/users/1', { method: 'PATCH', json: { role: 'user' } });
+  assert.equal(r.status, 400, 'không tự hạ quyền');
+});
+
+test('tìm kiếm với ký tự % không trả về toàn bộ kho', async () => {
+  const c = client();
+  const r = await c.req('/sach?q=%25');
+  assert.equal(r.status, 200);
+  assert.match(r.text, /Chưa tìm thấy cuốn nào/);
+});
+
+test('sai mật khẩu nhiều lần thì bị khóa tạm', async () => {
+  const c = client();
+  await c.req('/dang-nhap');
+  let r;
+  for (let i = 0; i < 6; i++) r = await c.req('/dang-nhap', { method: 'POST', form: { username: 'khongco_' + uniq, password: 'sai' } });
+  assert.match(r.text, /quá nhiều lần/);
+});
+
+test('upload file giả ảnh bị từ chối', async () => {
+  const c = client();
+  await c.login('quangnt', '123456');
+  await c.req('/dong-gop');
+  const fd = new FormData();
+  fd.append('title', 'Thử file giả');
+  fd.append('authors', 'Ai Đó');
+  fd.append('genre_id', '1');
+  fd.append('cover', new Blob(['day khong phai anh'], { type: 'image/png' }), 'gia.png');
+  const r = await c.req('/dong-gop', { method: 'POST', multipart: fd });
+  assert.equal(r.status, 400);
+  assert.match(r.text, /không phải ảnh hợp lệ/);
+});
