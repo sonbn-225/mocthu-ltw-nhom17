@@ -1,0 +1,48 @@
+# Chạy toàn bộ hệ thống bằng 1 lệnh:  docker compose up -d --build
+# Web: http://localhost:3000   ·   MySQL (từ máy ngoài): 127.0.0.1:3307  user root / mocthu123
+services:
+  db:
+    image: mysql:8.0
+    container_name: mocthu-db
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: mocthu123
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      # Lần chạy đầu tiên MySQL tự nạp file này (tạo CSDL + dữ liệu mẫu)
+      - ./database/mocthu.sql:/docker-entrypoint-initdb.d/01_mocthu.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pmocthu123"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: .
+    container_name: mocthu-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: mocthu123
+      DB_NAME: mocthu_db
+      SESSION_SECRET: doi-chuoi-bi-mat-nay-truoc-khi-trien-khai
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "3000:3000"
+    volumes:
+      # Giữ ảnh bìa / ảnh đại diện đã upload khi tạo lại container
+      - uploads:/app/public/uploads
+
+volumes:
+  db_data:
+  uploads:
