@@ -498,4 +498,12 @@ select.input-xs { padding-right: 28px; background-position: right 9px center; }
   .auth-form { padding: 28px 22px; }
   .mini-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .review-feed { grid-template-columns: 1fr; }
+  .filter-select, .filter-select select { width: 100%; }
+  .detail-side { flex-direction: column; }
+  .shelf-box, .reader-counts { flex: none; }
+  .detail-cover { width: 62%; margin: 0 auto; }
+  .hero-book.hb-0, .hero-book.hb-4 { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
