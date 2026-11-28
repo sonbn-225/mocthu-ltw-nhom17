@@ -4,6 +4,8 @@
 --  Cách nạp: phpMyAdmin > Import file này, hoặc `npm run db:init`
 -- =============================================================
 
+SET NAMES utf8mb4;
+
 DROP DATABASE IF EXISTS mocthu_db;
 CREATE DATABASE mocthu_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE mocthu_db;

@@ -20,6 +20,17 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.disable('x-powered-by');
 
+// Tệp tĩnh: CSS, JS, ảnh, font, ảnh upload
+// Một vài header bảo mật cơ bản
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'same-origin',
+  });
+  next();
+});
+
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
 app.use(express.urlencoded({ extended: false, limit: '200kb' }));
 app.use(express.json({ limit: '200kb' }));
@@ -33,7 +44,7 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   // Chỉ bật cookie secure khi chạy sau HTTPS (đặt COOKIE_SECURE=true)
-  cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' },
+  cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.COOKIE_SECURE === 'true' },
 }));
 
 // Biến dùng chung cho mọi view
