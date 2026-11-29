@@ -77,4 +77,6 @@ tests/            Kiểm thử tự động (npm test)
 
 Với server đang chạy trên CSDL mẫu: `npm test` (10 kịch bản). Test có ghi dữ liệu nên chạy lại `npm run db:init` rồi khởi động lại server sau khi test.
 
-<!-- Sẽ bổ sung hướng dẫn Git -->
+## Làm việc nhóm với Git
+
+Xem `HUONG_DAN_GIT.md`.
